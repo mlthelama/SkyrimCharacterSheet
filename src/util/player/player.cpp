@@ -84,7 +84,7 @@ namespace util {
 
         for (const auto inventory =
                  a_player->GetInventory([](const RE::TESBoundObject& a_object) { return a_object.IsArmor(); });
-             const auto& [item, inventory_data] : inventory) {
+            const auto& [item, inventory_data] : inventory) {
             if (const auto& [count, entry] = inventory_data; count > 0 && entry->IsWorn()) {
                 const auto armor = item->As<RE::TESObjectARMO>();
 

@@ -159,7 +159,7 @@ namespace scaleform {
                  element_t{ std::ref(champion_item_list_), "_root.rootObj.championItemList"sv },
                  element_t{ std::ref(prev_), "_root.rootObj.factionPrevScreen"sv },
                  element_t{ std::ref(menu_close_), "_root.rootObj.menuClose"sv } };
-             const auto& [object, path] : objects) {
+            const auto& [object, path] : objects) {
             auto& instance = object.get().GetInstance();
             view_->GetVariable(std::addressof(instance), path.data());
         }
