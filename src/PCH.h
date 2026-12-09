@@ -16,6 +16,13 @@
 #include <codecvt>
 #include <string_view>
 
+template <>
+struct fmt::formatter<nlohmann::json> : fmt::formatter<std::string> {
+    auto format(const nlohmann::json& j, format_context& ctx) const {
+        return fmt::formatter<std::string>::format(j.dump(), ctx);
+    }
+};
+
 using namespace std::literals;
 
 struct string_hash {

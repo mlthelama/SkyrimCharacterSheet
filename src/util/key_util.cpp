@@ -13,7 +13,7 @@ namespace util {
                 a_key = get_gamepad_index(static_cast<RE::BSWin32GamepadDevice::Key>(a_key));
                 break;
             case RE::INPUT_DEVICE::kNone:
-            case RE::INPUT_DEVICE::kVirtualKeyboard:
+            case RE::INPUT_DEVICE::kFlatVirtualKeyboard:
             //case RE::INPUT_DEVICE::kVRRight:
             //case RE::INPUT_DEVICE::kVRLeft:
             case RE::INPUT_DEVICE::kTotal:
