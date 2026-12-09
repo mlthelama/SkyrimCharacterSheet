@@ -89,7 +89,7 @@ namespace scaleform {
         view_->SetVisible(true);
 
         auto menu_controls = RE::MenuControls::GetSingleton();
-        menu_controls->RegisterHandler(this);
+        menu_controls->RegisterHandler(Handler());
     }
 
     RE::IMenu* stats_menu::creator() { return new stats_menu(); }
@@ -118,7 +118,7 @@ namespace scaleform {
 
     void stats_menu::Logger::LogMessageVarg(RE::GFxLogConstants::LogMessageType,
         const char* a_fmt,
-        const std::va_list a_arg_list) {
+        std::va_list a_arg_list) {
         std::string fmt(a_fmt ? a_fmt : "");
         while (!fmt.empty() && fmt.back() == '\n') {
             fmt.pop_back();
@@ -335,7 +335,7 @@ namespace scaleform {
 
     void stats_menu::on_close() {
         auto menu_controls = RE::MenuControls::GetSingleton();
-        menu_controls->RemoveHandler(this);
+        menu_controls->RemoveHandler(Handler());
     }
 
     void stats_menu::disable_item_lists() {
@@ -434,7 +434,7 @@ namespace scaleform {
 
     stats_menu::~stats_menu() {
         auto menu_controls = RE::MenuControls::GetSingleton();
-        menu_controls->RemoveHandler(this);
+        menu_controls->RemoveHandler(Handler());
     }
 
     void stats_menu::update_buttons() {

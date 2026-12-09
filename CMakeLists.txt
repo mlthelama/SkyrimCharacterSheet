@@ -13,20 +13,24 @@ macro(set_from_environment VARIABLE)
 	endif ()
 endmacro()
 
-set_from_environment(VCPKG_ROOT)
+set(SCS_COMMONLIB_ROOT "" CACHE PATH "CommonLibSSE-NG source checkout (optional, for Skyrim 1.7.x)")
 
-if (DEFINED VCPKG_ROOT)
-	set(CMAKE_TOOLCHAIN_FILE "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CACHE STRING "")
-	set(VCPKG_TARGET_TRIPLET "x64-windows-static" CACHE STRING "")
-else ()
-	message(
-		WARNING
-		"Variable VCPKG_ROOT is not set. Continuing without vcpkg."
-	)
+if (NOT SCS_COMMONLIB_ROOT)
+	set_from_environment(VCPKG_ROOT)
+
+	if (DEFINED VCPKG_ROOT)
+		set(CMAKE_TOOLCHAIN_FILE "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" CACHE STRING "")
+		set(VCPKG_TARGET_TRIPLET "x64-windows-static" CACHE STRING "")
+	else ()
+		message(
+			WARNING
+			"Variable VCPKG_ROOT is not set. Continuing without vcpkg."
+		)
+	endif ()
+
+	set(Boost_USE_STATIC_RUNTIME OFF CACHE BOOL "")
+	set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STRING "")
 endif ()
-
-set(Boost_USE_STATIC_RUNTIME OFF CACHE BOOL "")
-set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STRING "")
 
 option(ENABLE_SKYRIM_SE "Enable support for Skyrim SE in the dynamic runtime feature." ON)
 option(ENABLE_SKYRIM_AE "Enable support for Skyrim AE in the dynamic runtime feature." ON)
@@ -78,8 +82,10 @@ endif ()
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
-set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_DEBUG OFF)
+if (NOT SCS_COMMONLIB_ROOT)
+	set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
+	set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_DEBUG OFF)
+endif ()
 
 set(Boost_USE_STATIC_LIBS ON)
 
@@ -87,14 +93,27 @@ set(Boost_USE_STATIC_LIBS ON)
 
 #find_package(CommonLibSSE CONFIG REQUIRED)
 find_package(spdlog REQUIRED CONFIG)
-find_package(nlohmann_json CONFIG REQUIRED)
-find_package(magic_enum CONFIG REQUIRED)
-find_package(fmt CONFIG REQUIRED)
-find_package(unordered_dense CONFIG REQUIRED)
+if (SCS_COMMONLIB_ROOT)
+	set(ENABLE_SKYRIM_SE ON CACHE BOOL "" FORCE)
+	set(ENABLE_SKYRIM_AE ON CACHE BOOL "" FORCE)
+	set(ENABLE_SKYRIM_VR OFF CACHE BOOL "" FORCE)
+	set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
+	set(COMMONLIB_PREBUILT OFF CACHE BOOL "" FORCE)
+	set(COMMONLIB_ENABLE_IPO OFF CACHE BOOL "" FORCE)
+	set(CommonLibPath "${SCS_COMMONLIB_ROOT}")
+else ()
+	find_package(nlohmann_json CONFIG REQUIRED)
+	find_package(magic_enum CONFIG REQUIRED)
+	find_package(fmt CONFIG REQUIRED)
+	find_package(unordered_dense CONFIG REQUIRED)
+	set(CommonLibPath "extern/CommonLibSSE-NG")
+endif ()
 
 find_path(CLIB_UTIL_INCLUDE_DIRS "ClibUtil/utils.hpp")
+if (SCS_COMMONLIB_ROOT)
+	find_path(TOMLPLUSPLUS_INCLUDE_DIRS "toml++/toml.h")
+endif ()
 
-set(CommonLibPath "extern/CommonLibSSE-NG")
 set(CommonLibName "CommonLibSSE")
 set(GameVersion "Skyrim")
 
@@ -151,19 +170,30 @@ target_include_directories(
 		${CMAKE_CURRENT_BINARY_DIR}/include
 		${CMAKE_CURRENT_SOURCE_DIR}/src
 		${CLIB_UTIL_INCLUDE_DIRS}
+		${TOMLPLUSPLUS_INCLUDE_DIRS}
 )
 
-target_link_libraries(
-	${PROJECT_NAME}
-	PRIVATE
-		spdlog::spdlog
-		CommonLibSSE::CommonLibSSE
-		nlohmann_json::nlohmann_json
-		magic_enum::magic_enum
-		unordered_dense::unordered_dense
-)
+if (SCS_COMMONLIB_ROOT)
+	target_compile_definitions(${PROJECT_NAME} PRIVATE UNICODE _UNICODE)
+	target_link_libraries(
+		${PROJECT_NAME}
+		PRIVATE
+			spdlog::spdlog
+			CommonLibSSE::CommonLibSSE
+	)
+else ()
+	target_link_libraries(
+		${PROJECT_NAME}
+		PRIVATE
+			spdlog::spdlog
+			CommonLibSSE::CommonLibSSE
+			nlohmann_json::nlohmann_json
+			magic_enum::magic_enum
+			unordered_dense::unordered_dense
+	)
+endif ()
 
-if (MSVC)
+if (MSVC AND NOT SCS_COMMONLIB_ROOT)
 	target_compile_options(
 		${PROJECT_NAME}
 		PRIVATE

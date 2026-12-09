@@ -102,7 +102,7 @@ namespace scaleform {
 
     void stats_inventory_menu::Logger::LogMessageVarg(RE::GFxLogConstants::LogMessageType,
         const char* a_fmt,
-        const std::va_list a_arg_list) {
+        std::va_list a_arg_list) {
         std::string fmt(a_fmt ? a_fmt : "");
         while (!fmt.empty() && fmt.back() == '\n') {
             fmt.pop_back();
