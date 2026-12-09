@@ -1,6 +1,6 @@
 name: maintain dev
 
-on: 
+on:
   push:
     branches:
       - dev
@@ -8,27 +8,37 @@ on:
     branches:
       - main
   workflow_dispatch:
-  
+
+permissions:
+  contents: write
+
+concurrency:
+  group: maintain-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
   maintenance:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
-      with:
-        ref: ${{ github.head_ref }}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
 
-    - uses: actions/setup-python@v4
-      with:
-        python-version: '3.10'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
 
-    - name: run clang-format
-      run: find -type f \( -name *.h -o -name *.cpp \) | xargs clang-format -style=file -i
+      - name: Show clang-format version
+        run: clang-format --version
 
-    - name: add files to cmake
-      run: python ${{ github.workspace }}/scripts/cmake_generate.py
+      - name: run clang-format
+        run: git ls-files -z '*.h' '*.hpp' '*.cpp' | xargs -0 --no-run-if-empty clang-format -style=file -i
 
-    - uses: stefanzweifel/git-auto-commit-action@v5
-      with:
-        commit_message: maintain
-        branch: ${{ github.head_ref }}
+      - name: add files to cmake
+        run: python "${{ github.workspace }}/scripts/cmake_generate.py"
+
+      - uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: maintain
+          branch: ${{ github.head_ref || github.ref_name }}
