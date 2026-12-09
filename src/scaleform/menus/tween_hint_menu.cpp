@@ -105,7 +105,7 @@ namespace scaleform {
                  element_t{ std::ref(left_hint_button_art_), "main.LB_Hint.ButtonArt_MC"sv },
                  element_t{ std::ref(right_hint_text_), "main.RB_Hint.HintText"sv },
                  element_t{ std::ref(right_hint_button_art_), "main.RB_Hint.ButtonArt_MC"sv } };
-             const auto& [object, path] : objects) {
+            const auto& [object, path] : objects) {
             auto& instance = object.get().GetInstance();
             view_->GetVariable(std::addressof(instance), path.data());
         }

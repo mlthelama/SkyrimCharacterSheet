@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main ]
     paths:
-      - '.github/workflows/main_ci.yml'
+      - '.github/workflows/main.yml'
       - 'cmake/**'
       - 'src/**'
       - 'CMakeLists.txt'
@@ -17,10 +17,11 @@ on:
 
 env:
   VCPKG_COMMIT_ID: 93895b28ea7bc8cda10f156c5d336f3fc070f8b1
+  VCPKG_BINARY_SOURCES: "clear;files,${{ github.workspace }}/vcpkg-cache,readwrite"
 
 jobs:
   build-vcpkg:
-    runs-on: windows-latest
+    runs-on: windows-2022
     strategy:
       fail-fast: false
 
@@ -31,8 +32,17 @@ jobs:
           path: main
           submodules: recursive
 
-      - name: Setup MSVC Environment
-        uses: ilammy/msvc-dev-cmd@v1.10.0
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/vcpkg-cache
+          key: vcpkg-${{ runner.os }}-${{ env.VCPKG_COMMIT_ID }}-${{ hashFiles('main/vcpkg.json', 'main/vcpkg-configuration.json', 'main/cmake/ports/**') }}
+          restore-keys: |
+            vcpkg-${{ runner.os }}-${{ env.VCPKG_COMMIT_ID }}-
+
+      - name: Create vcpkg cache dir
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path "${{ github.workspace }}/vcpkg-cache" | Out-Null
 
       - name: Setup vcpkg
         uses: lukka/run-vcpkg@v11
@@ -46,3 +56,9 @@ jobs:
           configurePreset: 'vs2022-windows'
           buildPreset: 'vs2022-windows'
 
+      - name: Dump vcpkg logs
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem -Recurse -Path main/build -Include *-out.log,*-err.log,vcpkg-manifest-install.log -ErrorAction SilentlyContinue |
+            ForEach-Object { Write-Host "=== $($_.FullName) ==="; Get-Content $_.FullName }

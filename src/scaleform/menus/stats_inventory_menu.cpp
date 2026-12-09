@@ -136,7 +136,7 @@ namespace scaleform {
                  element_t{ std::ref(weapon_item_list_), "_root.rootObj.weaponItemList"sv },
                  element_t{ std::ref(effect_item_list_), "_root.rootObj.effectItemList"sv },
                  element_t{ std::ref(menu_close_), "_root.rootObj.menuClose"sv } };
-             const auto& [object, path] : objects) {
+            const auto& [object, path] : objects) {
             auto& instance = object.get().GetInstance();
             view_->GetVariable(std::addressof(instance), path.data());
         }

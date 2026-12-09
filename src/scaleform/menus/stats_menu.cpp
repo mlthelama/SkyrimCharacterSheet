@@ -170,7 +170,7 @@ namespace scaleform {
                  element_t{ std::ref(perks_thief_item_list_), "_root.rootObj.perksThiefItemList"sv },
                  element_t{ std::ref(next_), "_root.rootObj.playerNextScreen"sv },
                  element_t{ std::ref(menu_close_), "_root.rootObj.menuClose"sv } };
-             const auto& [object, path] : objects) {
+            const auto& [object, path] : objects) {
             auto& instance = object.get().GetInstance();
             view_->GetVariable(std::addressof(instance), path.data());
         }
