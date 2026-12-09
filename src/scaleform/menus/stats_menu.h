@@ -5,12 +5,13 @@
 #include "CLIK/TextField.h"
 #include "setting/config_setting.h"
 #include "setting/data/player_data.h"
+#include <RE/M/MenuEventHandlerEx.h>
 
 namespace scaleform {
 
     class stats_menu final
         : public RE::IMenu
-        , public RE::MenuEventHandler {
+        , public RE::MenuEventHandlerEx {
     public:
         using GRefCountBaseStatImpl::operator new;
         using GRefCountBaseStatImpl::operator delete;

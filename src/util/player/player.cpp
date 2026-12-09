@@ -91,10 +91,10 @@ namespace util {
                 //magic enum
                 logger::trace("Armor name {}, Slot {}"sv,
                     armor->GetName(),
-                    magic_enum::enum_name(armor->GetSlotMask()));
+                    magic_enum::enum_name(armor->GetSlotMask().get()));
                 std::vector<int32_t> slot_list;
                 for (auto slot_type : slot_type_list) {
-                    if (static_cast<int32_t>(armor->GetSlotMask()) & static_cast<int32_t>(slot_type)) {
+                    if (static_cast<int32_t>(armor->GetSlotMask().underlying()) & static_cast<int32_t>(slot_type)) {
                         auto slot = get_slot_id_from_bit_mask(slot_type);
                         logger::trace("item has slot type {}, {}"sv, magic_enum::enum_name(slot_type), slot);
                         slot_list.push_back(static_cast<int32_t>(slot));

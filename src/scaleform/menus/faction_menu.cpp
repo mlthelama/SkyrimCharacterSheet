@@ -90,7 +90,7 @@ namespace scaleform {
         view_->SetVisible(true);
 
         auto menu_controls = RE::MenuControls::GetSingleton();
-        menu_controls->RegisterHandler(this);
+        menu_controls->RegisterHandler(Handler());
     }
 
     RE::IMenu* faction_menu::creator() { return new faction_menu(); }
@@ -119,7 +119,7 @@ namespace scaleform {
 
     void faction_menu::Logger::LogMessageVarg(RE::GFxLogConstants::LogMessageType,
         const char* a_fmt,
-        const std::va_list a_arg_list) {
+        std::va_list a_arg_list) {
         std::string fmt(a_fmt ? a_fmt : "");
         while (!fmt.empty() && fmt.back() == '\n') {
             fmt.pop_back();
@@ -326,7 +326,7 @@ namespace scaleform {
 
     void faction_menu::on_close() {
         auto menu_controls = RE::MenuControls::GetSingleton();
-        menu_controls->RemoveHandler(this);
+        menu_controls->RemoveHandler(Handler());
     }
 
     void faction_menu::disable_item_lists() {
@@ -415,7 +415,7 @@ namespace scaleform {
 
     faction_menu::~faction_menu() {
         auto menu_controls = RE::MenuControls::GetSingleton();
-        menu_controls->RemoveHandler(this);
+        menu_controls->RemoveHandler(Handler());
     }
 
     void faction_menu::update_buttons() {
